@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>MusicPlayer.Plugins.Bilibili</RootNamespace>
+    <AssemblyName>MusicPlayer.Plugins.Bilibili</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MusicPlayer.PluginAbstractions/MusicPlayer.PluginAbstractions.csproj" />
+    <EmbeddedResource Include="manifest.json" LogicalName="MusicPlayer.Plugins.Bilibili.manifest.json" />
+  </ItemGroup>
+</Project>
