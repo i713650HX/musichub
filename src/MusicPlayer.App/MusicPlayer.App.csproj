@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- WPF requires the Windows TFM; net8.0 alone is not a valid WPF target. -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>MusicPlayer.App</RootNamespace>
+    <AssemblyName>MusicPlayer.App</AssemblyName>
+    <!-- App icon shown in Explorer, taskbar and Alt-Tab. Renaming the exe keeps the icon. -->
+    <ApplicationIcon>Resources\MusicHub.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MusicPlayer.Core/MusicPlayer.Core.csproj" />
+  </ItemGroup>
+  <!--
+    LGPL FFmpeg binaries embedded with fixed logical names that FfmpegRuntime
+    looks up at run time. Do not rename: MusicPlayer.Core/FfmpegRuntime.cs
+    reads these exact strings.
+
+    The two .exe files are NOT in the git repo (GitHub's 100 MB per-file limit).
+    Run build/fetch-ffmpeg.ps1 to download verified LGPL builds before packaging.
+    The project still compiles without them; transcoding is simply unavailable.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\ffmpeg.exe" Condition="Exists('Resources\ffmpeg.exe')">
+      <LogicalName>MusicPlayer.App.Resources.ffmpeg.exe</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\ffprobe.exe" Condition="Exists('Resources\ffprobe.exe')">
+      <LogicalName>MusicPlayer.App.Resources.ffprobe.exe</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\ffmpeg.exe.sha256">
+      <LogicalName>MusicPlayer.App.Resources.ffmpeg.exe.sha256</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\ffprobe.exe.sha256">
+      <LogicalName>MusicPlayer.App.Resources.ffprobe.exe.sha256</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>
