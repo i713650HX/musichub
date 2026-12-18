@@ -1,0 +1,174 @@
+<UserControl x:Class="MusicPlayer.App.Views.NowPlayingPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:MusicPlayer.App.Converters"
+             FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="13"
+             Foreground="{StaticResource TextPrimaryBrush}">
+    <UserControl.Resources>
+        <conv:PlayTextToGlyphConverter x:Key="PlayTextToGlyph" />
+    </UserControl.Resources>
+    <Grid Margin="16,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Button Grid.Row="0" Content="返回" Style="{StaticResource ToolbarButton}" HorizontalAlignment="Left"
+                Click="Back_Click" ToolTip="返回上一页" />
+
+        <Grid Grid.Row="1" Margin="0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- NetEase-style rotating vinyl record -->
+            <Grid Grid.Column="0" Width="240" Height="240" VerticalAlignment="Top" Margin="0,0,24,0">
+                <Grid x:Name="Vinyl" Width="220" Height="220" HorizontalAlignment="Center"
+                      VerticalAlignment="Center">
+                    <Grid.RenderTransform>
+                        <RotateTransform x:Name="VinylRotate" Angle="0" CenterX="110" CenterY="110" />
+                    </Grid.RenderTransform>
+                    <Ellipse Fill="#16181C" Stroke="#2A2E36" StrokeThickness="1" />
+                    <Ellipse Width="190" Height="190" Fill="#1C1F25" Stroke="#31363F" StrokeThickness="1" />
+                    <Ellipse Width="160" Height="160" Fill="#191C21" Stroke="#2A2E36" StrokeThickness="1" />
+                    <Ellipse Width="130" Height="130" Fill="#1D2026" Stroke="#31363F" StrokeThickness="1" />
+                    <Ellipse Width="86" Height="86" Fill="{StaticResource AccentBrush}" />
+                    <Ellipse Width="18" Height="18" Fill="#F7F9FA" />
+                    <TextBlock Style="{StaticResource GlyphLibrary}" FontSize="30" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.9" />
+                </Grid>
+            </Grid>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                <TextBlock Text="正在播放" Style="{StaticResource TextSecondary}" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding CurrentTitle}" Style="{StaticResource TextHeading}"
+                           TextWrapping="Wrap" Margin="0,0,0,4" />
+                <TextBlock Text="{Binding CurrentArtist}" Style="{StaticResource TextSecondary}"
+                           FontSize="14" Margin="0,0,0,20" />
+
+                <TextBlock Text="歌词" Style="{StaticResource TextTitle}" Margin="0,0,0,8" />
+                <Border Style="{StaticResource Card}" MinHeight="140" Padding="4,8">
+                    <Grid>
+                        <ListView x:Name="LyricsList" ItemsSource="{Binding LyricLines}"
+                                  SelectedIndex="{Binding CurrentLyricIndex, Mode=OneWay}"
+                                  BorderThickness="0" Background="Transparent"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="12,5" />
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                                    <Style.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter Property="Background" Value="Transparent" />
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="Transparent" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <TextBlock Text="未找到同名 .lrc 歌词文件（把歌词放在音乐文件旁边即可）"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"
+                                   IsHitTestVisible="False" Margin="16">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource TextSecondary}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LrcPath}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Full transport controls, bound to the same player view model. -->
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Click="Previous_Click" Style="{StaticResource TransportButton}" ToolTip="上一首">
+                            <TextBlock Style="{StaticResource GlyphPrevious}" FontSize="16" />
+                        </Button>
+                        <Button Click="PlayPause_Click" Style="{StaticResource TransportPlayButton}"
+                                ToolTip="{Binding PlayButtonText}" Margin="8,0">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18"
+                                       Text="{Binding PlayButtonText, Converter={StaticResource PlayTextToGlyph}}"
+                                       Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Button>
+                        <Button Click="Next_Click" Style="{StaticResource TransportButton}" ToolTip="下一首">
+                            <TextBlock Style="{StaticResource GlyphNext}" FontSize="16" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Click="Mute_Click" Style="{StaticResource TransportButton}" ToolTip="静音">
+                            <TextBlock Style="{StaticResource GlyphVolume}" FontSize="15" />
+                        </Button>
+                        <Slider Width="100" Minimum="0" Maximum="100" Margin="8,0"
+                                Value="{Binding VolumePercent, Mode=TwoWay}" VerticalAlignment="Center" />
+                        <Button Content="{Binding ModeText}" Click="Mode_Click"
+                                Style="{StaticResource ToolbarButton}" Width="80" />
+                        <Button x:Name="SleepButton" Style="{StaticResource ToolbarButton}" ToolTip="睡眠定时" Click="SleepTimer_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphRecent}" FontSize="14" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding SleepTimerText}" FontSize="12" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Popup x:Name="SleepPopup" Placement="Top" PlacementTarget="{Binding ElementName=SleepButton}"
+                               StaysOpen="False" AllowsTransparency="True">
+                            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                                    BorderThickness="1" CornerRadius="10" Padding="10" MinWidth="150">
+                                <StackPanel>
+                                    <TextBlock Text="睡眠定时" Style="{StaticResource HintText}" Margin="4,0,0,8" />
+                                    <Button Content="关闭定时" Click="SleepOff_Click" Style="{StaticResource NavItem}" />
+                                    <Button Content="15 分钟" Click="Sleep15_Click" Style="{StaticResource NavItem}" />
+                                    <Button Content="30 分钟" Click="Sleep30_Click" Style="{StaticResource NavItem}" />
+                                    <Button Content="45 分钟" Click="Sleep45_Click" Style="{StaticResource NavItem}" />
+                                    <Button Content="60 分钟" Click="Sleep60_Click" Style="{StaticResource NavItem}" />
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </StackPanel>
+                </Grid>
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{Binding PositionText}" VerticalAlignment="Center" Width="44" />
+                    <Slider Grid.Column="1" Margin="10,0" Minimum="0"
+                            Maximum="{Binding DurationSeconds, Mode=OneWay}"
+                            Value="{Binding PositionSeconds, Mode=OneWay}"
+                            PreviewMouseDown="SeekSlider_PreviewMouseDown"
+                            PreviewMouseUp="SeekSlider_PreviewMouseUp" />
+                    <TextBlock Grid.Column="2" Text="{Binding DurationText}" VerticalAlignment="Center"
+                               Width="44" TextAlignment="Right" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
