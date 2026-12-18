@@ -1,0 +1,85 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Vector font glyphs only. No PNG/SVG/emoji/image resources. -->
+    <Style x:Key="Glyph" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
+    <!-- Home: house -->
+    <Style x:Key="GlyphHome" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE80F;" />
+    </Style>
+    <!-- Search: magnifier -->
+    <Style x:Key="GlyphSearch" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE721;" />
+    </Style>
+    <!-- Library: music note -->
+    <Style x:Key="GlyphLibrary" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE8D6;" />
+    </Style>
+    <!-- Download -->
+    <Style x:Key="GlyphDownload" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE896;" />
+    </Style>
+    <!-- Transcode: refresh / sync -->
+    <Style x:Key="GlyphTranscode" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE895;" />
+    </Style>
+    <!-- Plugins: puzzle / plug -->
+    <Style x:Key="GlyphPlugins" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE8C8;" />
+    </Style>
+    <!-- Now playing: headphone / speaker -->
+    <Style x:Key="GlyphNowPlaying" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE8D7;" />
+    </Style>
+    <!-- Play -->
+    <Style x:Key="GlyphPlay" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE768;" />
+    </Style>
+    <!-- Pause -->
+    <Style x:Key="GlyphPause" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE769;" />
+    </Style>
+    <!-- Previous -->
+    <Style x:Key="GlyphPrevious" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE892;" />
+    </Style>
+    <!-- Next -->
+    <Style x:Key="GlyphNext" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE893;" />
+    </Style>
+    <!-- Mute / volume -->
+    <Style x:Key="GlyphVolume" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE767;" />
+    </Style>
+    <!-- Menu / hamburger -->
+    <Style x:Key="GlyphMenu" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE700;" />
+    </Style>
+    <!-- Back -->
+    <Style x:Key="GlyphBack" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE72B;" />
+    </Style>
+    <!-- Heart / favorite -->
+    <Style x:Key="GlyphFavorite" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE734;" />
+    </Style>
+    <!-- Ranking: list -->
+    <Style x:Key="GlyphRanking" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE728;" />
+    </Style>
+    <!-- Recent: clock -->
+    <Style x:Key="GlyphRecent" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE121;" />
+    </Style>
+    <!-- Playlist: bulleted list -->
+    <Style x:Key="GlyphPlaylist" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
+        <Setter Property="Text" Value="&#xE8FD;" />
+    </Style>
+</ResourceDictionary>
