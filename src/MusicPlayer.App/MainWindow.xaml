@@ -1,0 +1,383 @@
+<Window x:Class="MusicPlayer.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:MusicPlayer.App.Converters"
+        Title="MusicHub" Height="680" Width="1200"
+        MinHeight="480" MinWidth="720"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="13"
+        Background="{StaticResource BgBaseBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        AllowDrop="True"
+        DragEnter="Window_DragEnter"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        SizeChanged="Window_SizeChanged">
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <conv:IntToVisibilityConverter x:Key="IntToVisibilityConverter" />
+        <conv:PlayTextToGlyphConverter x:Key="PlayTextToGlyph" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Top bar: global search + responsive menu button -->
+        <Border Grid.Row="0" Background="{StaticResource BgElevatedBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1"
+                Padding="12,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="320" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="MenuButton" Grid.Column="0" Width="40" Style="{StaticResource IconButton}"
+                        Click="MenuButton_Click" ToolTip="导航菜单">
+                    <TextBlock Style="{StaticResource GlyphMenu}" />
+                </Button>
+
+                <TextBlock Grid.Column="1" Text="MusicHub" Style="{StaticResource TextTitle}"
+                           VerticalAlignment="Center" Margin="6,0,16,0" />
+
+                <TextBox x:Name="GlobalSearchBox" Grid.Column="2" Height="34"
+                         Style="{StaticResource SearchBoxStyle}"
+                         Text="{Binding GlobalKeyword, UpdateSourceTrigger=PropertyChanged}"
+                         KeyDown="GlobalSearchBox_KeyDown" ToolTip="搜索在线音源" />
+                <Button Grid.Column="3" Content="搜索" Style="{StaticResource AccentButton}"
+                        Click="GlobalSearch_Click" Margin="8,0,0,0" />
+
+                <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Player.CurrentTitle}"
+                               Style="{StaticResource TextSecondary}" VerticalAlignment="Center"
+                               ToolTip="当前播放曲目" Margin="0,0,12,0" />
+                    <Button x:Name="ThemeButton" Style="{StaticResource TransportButton}"
+                            Click="ThemeButton_Click" ToolTip="切换浅色 / 深色">
+                        <TextBlock x:Name="ThemeGlyph" Style="{StaticResource Glyph}" FontSize="16" Text="&#xE708;" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Body: responsive left nav + content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="NavPanel" Grid.Column="0" Width="168" Background="{StaticResource BgElevatedBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,6">
+                        <TextBlock Text="发现" Style="{StaticResource HintText}" Margin="10,6,0,4" x:Name="HeaderDiscover" />
+                        <Button x:Name="NavRanking" Style="{StaticResource NavItem}" Click="NavRanking_Click" ToolTip="排行榜">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphRanking}" Width="28" />
+                                <TextBlock x:Name="LabelRanking" Text="排行榜" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavPlaylists" Style="{StaticResource NavItem}" Click="NavPlaylists_Click" ToolTip="热门歌单">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphPlaylist}" Width="28" />
+                                <TextBlock x:Name="LabelPlaylists" Text="热门歌单" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavSearch" Style="{StaticResource NavItem}" Click="NavSearch_Click" ToolTip="在线搜索">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphSearch}" Width="28" />
+                                <TextBlock x:Name="LabelSearch" Text="在线搜索" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Text="我的音乐" Style="{StaticResource HintText}" Margin="10,12,0,4" x:Name="HeaderMyMusic" />
+                        <Button x:Name="NavRecent" Style="{StaticResource NavItem}" Click="NavRecent_Click" ToolTip="最近播放">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphRecent}" Width="28" />
+                                <TextBlock x:Name="LabelRecent" Text="最近播放" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavLibrary" Style="{StaticResource NavItem}" Click="NavLibrary_Click" ToolTip="本地音乐">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphLibrary}" Width="28" />
+                                <TextBlock x:Name="LabelLibrary" Text="本地音乐" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavFavorite" Style="{StaticResource NavItem}" Click="NavFavorite_Click" ToolTip="我喜欢">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphFavorite}" Width="28" />
+                                <TextBlock x:Name="LabelFavorite" Text="我喜欢" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavCollection" Style="{StaticResource NavItem}" Click="NavFavorite_Click" ToolTip="我的收藏">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphNowPlaying}" Width="28" />
+                                <TextBlock x:Name="LabelCollection" Text="我的收藏" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Text="工具" Style="{StaticResource HintText}" Margin="10,12,0,4" x:Name="HeaderTools" />
+                        <Button x:Name="NavDownloads" Style="{StaticResource NavItem}" Click="NavDownloads_Click" ToolTip="下载管理">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphDownload}" Width="28" />
+                                <TextBlock x:Name="LabelDownloads" Text="下载管理" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavPlugins" Style="{StaticResource NavItem}" Click="NavPlugins_Click" ToolTip="插件管理">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphPlugins}" Width="28" />
+                                <TextBlock x:Name="LabelPlugins" Text="插件管理" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavOnline" Style="{StaticResource NavItem}" Click="NavOnline_Click" ToolTip="在线播放">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphPlay}" Width="28" />
+                                <TextBlock x:Name="LabelOnline" Text="在线播放" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavTranscodes" Style="{StaticResource NavItem}" Click="NavTranscodes_Click" ToolTip="转码">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphTranscode}" Width="28" />
+                                <TextBlock x:Name="LabelTranscodes" Text="转码" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavHome" Style="{StaticResource NavItem}" Click="NavHome_Click" ToolTip="首页">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphHome}" Width="28" />
+                                <TextBlock x:Name="LabelHome" Text="首页" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavNowPlaying" Style="{StaticResource NavItem}" Click="NavNowPlaying_Click" ToolTip="正在播放">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphNowPlaying}" Width="28" />
+                                <TextBlock x:Name="LabelNowPlaying" Text="正在播放" Style="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="LayoutStates">
+                        <VisualState x:Name="Wide" />
+                        <VisualState x:Name="Compact">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="NavPanel" Storyboard.TargetProperty="Width" To="52" Duration="0:0:0.16" />
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelHome" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelSearch" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelOnline" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelRanking" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelPlaylists" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelRecent" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelFavorite" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelCollection" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HeaderDiscover" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HeaderMyMusic" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HeaderTools" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelLibrary" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelDownloads" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelTranscodes" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelPlugins" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelNowPlaying" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                            </Storyboard>
+                        </VisualState>
+                        <VisualState x:Name="Narrow">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="NavPanel" Storyboard.TargetProperty="Width" To="0" Duration="0:0:0.16" />
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelHome" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelSearch" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelOnline" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelRanking" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelPlaylists" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelRecent" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelFavorite" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelCollection" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HeaderDiscover" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HeaderMyMusic" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="HeaderTools" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelLibrary" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelDownloads" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelTranscodes" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelPlugins" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelNowPlaying" Storyboard.TargetProperty="Visibility">
+                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                </ObjectAnimationUsingKeyFrames>
+                            </Storyboard>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+            </Border>
+
+            <!-- Narrow-mode navigation popup -->
+            <Popup x:Name="NavPopup" Placement="Bottom" PlacementTarget="{Binding ElementName=MenuButton}"
+                   StaysOpen="False" Width="200">
+                <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1" CornerRadius="3" Padding="6">
+                    <StackPanel>
+                        <Button Content="排行榜" Style="{StaticResource NavItem}" Click="NavRanking_Click" />
+                        <Button Content="热门歌单" Style="{StaticResource NavItem}" Click="NavPlaylists_Click" />
+                        <Button Content="在线搜索" Style="{StaticResource NavItem}" Click="NavSearch_Click" />
+                        <Button Content="最近播放" Style="{StaticResource NavItem}" Click="NavRecent_Click" />
+                        <Button Content="本地音乐" Style="{StaticResource NavItem}" Click="NavLibrary_Click" />
+                        <Button Content="我喜欢" Style="{StaticResource NavItem}" Click="NavFavorite_Click" />
+                        <Button Content="我的收藏" Style="{StaticResource NavItem}" Click="NavFavorite_Click" />
+                        <Button Content="下载管理" Style="{StaticResource NavItem}" Click="NavDownloads_Click" />
+                        <Button Content="插件管理" Style="{StaticResource NavItem}" Click="NavPlugins_Click" />
+                        <Button Content="在线播放" Style="{StaticResource NavItem}" Click="NavOnline_Click" />
+                        <Button Content="转码" Style="{StaticResource NavItem}" Click="NavTranscodes_Click" />
+                        <Button Content="首页" Style="{StaticResource NavItem}" Click="NavHome_Click" />
+                        <Button Content="正在播放" Style="{StaticResource NavItem}" Click="NavNowPlaying_Click" />
+                    </StackPanel>
+                </Border>
+            </Popup>
+
+            <!-- Content page -->
+            <ContentControl Grid.Column="1" Content="{Binding CurrentContent}" />
+        </Grid>
+
+        <!-- Bottom transport bar: v2 bindings, DataContext redirected to Player -->
+        <Border Grid.Row="2" Background="{StaticResource BgElevatedBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="12,10"
+                DataContext="{Binding Player}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Click="PlayPause_Click" Style="{StaticResource TransportPlayButton}"
+                                ToolTip="{Binding PlayButtonText}">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17"
+                                       Text="{Binding PlayButtonText, Converter={StaticResource PlayTextToGlyph}}"
+                                       Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Button>
+                        <Button Click="Previous_Click" Style="{StaticResource TransportButton}" ToolTip="上一首">
+                            <TextBlock Style="{StaticResource GlyphPrevious}" FontSize="15" />
+                        </Button>
+                        <Button Click="Next_Click" Style="{StaticResource TransportButton}" ToolTip="下一首">
+                            <TextBlock Style="{StaticResource GlyphNext}" FontSize="15" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CurrentTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   MouseLeftButtonUp="NowPlayingBar_Click" Cursor="Hand" ToolTip="打开播放页" />
+                        <TextBlock Text="{Binding CurrentArtist}" Style="{StaticResource TextSecondary}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="音量" Style="{StaticResource HintText}" VerticalAlignment="Center" />
+                        <Slider Width="88" Margin="8,0,10,0" Minimum="0" Maximum="100"
+                                Value="{Binding VolumePercent, Mode=TwoWay}" VerticalAlignment="Center" />
+                        <Button Click="Mute_Click" Style="{StaticResource TransportButton}" ToolTip="静音">
+                            <TextBlock Style="{StaticResource GlyphVolume}" FontSize="15" />
+                        </Button>
+                        <Button Content="{Binding ModeText}" Click="Mode_Click" Style="{StaticResource ToolbarButton}"
+                                Width="76" FontSize="12" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{Binding PositionText}" VerticalAlignment="Center" Width="44" />
+                    <Slider x:Name="SeekSlider" Grid.Column="1" Margin="10,0" Minimum="0"
+                            Maximum="{Binding DurationSeconds, Mode=OneWay}"
+                            Value="{Binding PositionSeconds, Mode=OneWay}"
+                            PreviewMouseDown="SeekSlider_PreviewMouseDown"
+                            PreviewMouseUp="SeekSlider_PreviewMouseUp" />
+                    <TextBlock Grid.Column="2" Text="{Binding DurationText}" VerticalAlignment="Center"
+                               Width="44" TextAlignment="Right" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Import progress (owned by player) -->
+        <Border Grid.Row="0" VerticalAlignment="Bottom" Margin="0,0,12,0" Padding="10,6"
+                Background="{StaticResource InfoBannerBg}" BorderBrush="{StaticResource InfoBannerBorder}"
+                BorderThickness="1" CornerRadius="3" HorizontalAlignment="Right"
+                DataContext="{Binding Player}"
+                Visibility="{Binding IsImporting, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock Text="{Binding ImportProgressText}" Foreground="{StaticResource InfoBannerFg}" />
+        </Border>
+    </Grid>
+</Window>
