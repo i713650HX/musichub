@@ -1,0 +1,12 @@
+{
+  "id": "builtin.bilibili",
+  "name": "哔哩哔哩（内置·仅音频）",
+  "author": "MusicHub 内置",
+  "sourceType": "BiliVideo",
+  "authorizationStatement": "仅搜索公开可见的视频，播放时只提取音频流，不下载或保留视频文件，不绕过登录、VIP 或 DRM。音源由用户自行判断是否具有合法使用权。",
+  "allowedHosts": ["api.bilibili.com"],
+  "capabilities": ["Search", "PlayInfo", "Ranking"],
+  "version": "1.0.0",
+  "abiVersion": "1",
+  "protocolVersion": "3"
+}
