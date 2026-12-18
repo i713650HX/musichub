@@ -1,0 +1,42 @@
+# Build outputs
+bin/
+obj/
+publish/
+publish-*/
+out/
+*.exe
+*.dll
+*.pdb
+*.cache
+*.user
+*.suo
+
+# Exception: FFmpeg binaries are downloaded by build/fetch-ffmpeg.ps1, never committed.
+# Exception: build/ scripts (.ps1/.py/.iss) are source and ARE committed.
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.sln.docstates
+
+# OS clutter
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs and local diagnostics
+*.log
+
+# Local state / delivery artifacts
+installer-out/
+qa-tmp/
+e2e-check/
+searched-images/
+*.nupkg
+*.7z
+*.zip
+*.tar.xz
+
+# Do not commit the packaged installer or local delivery folders
+MusicHub-v*/
+YoMusicPlayer-v*/
