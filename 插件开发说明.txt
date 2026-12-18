@@ -1,0 +1,69 @@
+MusicHub 插件开发说明（如何接入一个新网站）
+================================================
+
+MusicHub 的设计：播放器本身不绑定音源，能搜哪些网站由插件决定。
+内置插件只覆盖了哔哩哔哩；要接别的网站，写一个符合下面契约的 .NET DLL 插件，
+在「插件管理」页用「从网址安装」或「安装插件 DLL」装进来即可，无需改主程序。
+
+【合规红线（必须遵守）】
+- 插件只能访问公开可访问、你有权使用的内容。
+- 禁止绕过 VIP / 付费墙 / DRM / 登录限制，禁止注入账号 Cookie。
+- 禁止批量抓取、禁止抓取商业平台受版权保护的曲库。
+- 音频用途：只提取音频播放，不下载或保留视频文件。
+- 插件在独立子进程运行；禁止网络客户端类型（HttpClient/Socket/WebRequest），
+  网络请求一律由主程序代理（下面会讲怎么描述请求）。
+
+【第一步：新建类库项目】
+目标框架 net8.0，引用本软件的 MusicPlayer.PluginAbstractions.dll（契约程序集）。
+不要引用 MusicPlayer.Core，也不要引用任何 WPF 程序集。
+
+【第二步：实现接口 ISearchSourcePlugin】
+必须实现的成员：
+- string Id               插件唯一 id，例如 "my.site"
+- ResolvedStreamInfo Resolve(UrlResolveRequest r)   直链解析用不到就返回 new ResolvedStreamInfo()
+- PluginCapabilities Capabilities                   声明能力：Search / PlayInfo / Cover 等
+- FetchRequest BuildSearchRequest(SearchQuery q)     描述"搜索要发什么请求"
+- SearchResultPage ParseSearchResponse(FetchResult r, SearchQuery q)   把响应解析成结果列表
+- FetchRequest BuildPlayInfoRequest(string itemId)   描述"播放要发什么请求"
+- PlayInfo ParsePlayInfoResponse(FetchResult r, string itemId)        解析出音频直链
+
+关键点：插件只"描述请求、解析响应"，绝不自己发网络请求。
+FetchRequest 里填 Url / Method / Headers / Body / MaxBytes / TimeoutSeconds。
+SessionKind 填 "" 表示普通请求；填 "BiliWbi" 表示让主程序套用匿名设备+签名
+（那是哔哩哔哩专用会话，其它网站用不到，留空即可）。
+
+【第三步：嵌入 manifest.json】
+DLL 里必须嵌一个名为 manifest.json 的资源，内容示例：
+{
+  "id": "my.site",
+  "name": "我的音源",
+  "author": "your name",
+  "sourceType": "UserProvidedUrl",
+  "authorizationStatement": "仅用于公开授权内容，不绕过任何付费或DRM。",
+  "allowedHosts": ["api.example.com"],
+  "capabilities": ["Search", "PlayInfo"],
+  "version": "1.0.0",
+  "abiVersion": "1",
+  "protocolVersion": "3"
+}
+- allowedHosts 写插件要访问的域名，主程序会逐跳校验，防止跳到被禁站点。
+- 商业音乐平台域名（music.163.com / y.qq.com / kugou.com 等）在拒绝名单里，
+  不能用本框架去抓它们受版权保护的内容。
+
+【第四步：编译并安装】
+编译成 DLL 后，两种方式安装：
+1) 本地：插件管理页 →「安装插件 DLL」→ 选文件
+2) 网络：插件管理页 →「从网址安装」→ 填 DLL 的 http/https 直链
+安装时会做 IL 安全扫描 + 清单校验，装完默认禁用，确认合规声明后手动启用。
+
+【参考实现】
+随安装包附带的内置插件源码在工程目录：
+  src/MusicPlayer.Plugins.Bilibili/BilibiliPlugin.cs
+  src/MusicPlayer.Plugins.Bilibili/manifest.json
+照着它改域名和解析逻辑，就能接一个新网站。
+
+【现实提醒】
+搜索接口通常开放，但"播放音频直链"多数平台要求登录或 VIP。
+实测：哔哩哔哩公开视频可匿名提音频；网易云/QQ音乐/酷狗/喜马拉雅的搜索能通，
+但音频流要登录或会员，硬接也只能得到"搜得到、播不了"的空壳。
+所以写插件前先确认那个网站确实能匿名拿到音频流，别白做。
